@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Nguyễn Tiến Đạt — Backend Engineer</title>
-<meta name="description" content="Backend engineer in Hanoi. Java/Go systems, verified with tests, load, and sometimes Z3.">
+<title>Nguyễn Tiến Đạt — Backend &amp; AI Systems Engineer</title>
+<meta name="description" content="Backend and AI systems engineer in Hanoi. Java, Go, and Python systems verified with load tests, real measurements, and Z3.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,500&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -76,11 +76,11 @@
     font-size:clamp(34px, 5.4vw, 54px);
     line-height:1.12;
     margin:0 0 24px;
-    max-width:14ch;
+    max-width:15ch;
   }
   h1 em{font-style:italic; color:var(--gold); font-weight:500;}
   .lede{
-    font-size:18px; color:var(--muted); max-width:52ch; margin:0 0 36px;
+    font-size:18px; color:var(--muted); max-width:54ch; margin:0 0 36px;
   }
   .hero-bottom{
     display:flex; align-items:center; gap:28px; flex-wrap:wrap;
@@ -167,7 +167,7 @@
   .evidence li::before{
     content:"—"; position:absolute; left:0; color:var(--teal);
   }
-  .evidence code{
+  .evidence code, .oss-desc code{
     font-family:'IBM Plex Mono',monospace; font-size:0.88em;
     background:var(--panel-2); padding:1px 5px; border-radius:3px; color:var(--text);
   }
@@ -178,10 +178,15 @@
     background:rgba(95,184,166,0.09); border:1px solid rgba(95,184,166,0.25);
     padding:3px 9px; border-radius:4px;
   }
+  .card-actions{
+    display:flex; flex-wrap:wrap; gap:20px; align-items:center;
+  }
   .card-link{
     font-family:'IBM Plex Mono',monospace; font-size:13.5px;
     display:inline-flex; align-items:center; gap:4px;
   }
+  .card-link.secondary{color:var(--muted);}
+  .card-link.secondary:hover{color:var(--gold);}
   .card-link::after{content:"→"; transition:transform 0.15s;}
   .card-link:hover::after{transform:translateX(3px);}
 
@@ -235,7 +240,7 @@
   .footer-left h2{
     font-family:'Fraunces',serif; font-size:22px; font-weight:500; margin:0 0 8px;
   }
-  .footer-left p{color:var(--muted); font-size:14px; margin:0 0 14px; max-width:40ch;}
+  .footer-left p{color:var(--muted); font-size:14px; margin:0 0 14px; max-width:42ch;}
   .footer-links{display:flex; gap:18px; font-family:'IBM Plex Mono',monospace; font-size:13.5px;}
   .certs{
     font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--muted-2);
@@ -269,8 +274,8 @@
 
   <section class="hero">
     <div class="eyebrow">whoami</div>
-    <h1>I prove backend systems are correct — not just that they <em>compile</em>.</h1>
-    <p class="lede">Nguyễn Tiến Đạt. Backend engineer in Hanoi, building Java &amp; Go systems — and increasingly, verifying them formally with Z3.</p>
+    <h1>I prove systems are correct — not just that they <em>compile</em>.</h1>
+    <p class="lede">Nguyễn Tiến Đạt. Backend &amp; AI systems engineer in Hanoi — building Java, Go, and Python systems, verified with load tests, real measurements, and Z3.</p>
     <div class="hero-bottom">
       <span class="stamp" id="heroStamp">3 PRs filed &amp; reviewed</span>
       <div class="hero-links">
@@ -300,14 +305,65 @@
         <li>Atomic <code>INSERT … ON CONFLICT DO UPDATE</code> — not a read-then-write race — plus a DB-level unique constraint so double-subscribes can't slip through an app-level check.</li>
         <li>Per-merchant Resilience4j bulkhead + circuit breaker, so one broken merchant can't starve every other tenant's requests.</li>
         <li>Redis cache-aside for merchant routing/pricing (read:write ratio ~10⁵), with a fail-open <code>CacheErrorHandler</code> — a dead cache degrades the path, it doesn't take the gateway down.</li>
-        <li>RabbitMQ drives the operational write; the same event republishes to Kafka, partitioned by merchant, as a durable and independently replayable audit log.</li>
-        <li>Proven with dedicated k6 load tests and Testcontainers integration tests, not just unit coverage.</li>
+        <li>RabbitMQ drives the operational write with per-item <code>REQUIRES_NEW</code> isolation so one bad row dead-letters itself instead of poisoning the batch; the same event republishes to Kafka, partitioned by <code>merchant_id</code>, as a durable replayable audit log.</li>
+        <li>Proven with dedicated k6 load tests and Testcontainers integration tests, plus a written cross-continent quota-lease scaling design for hot PAYG balances.</li>
       </ul>
       <div class="tags">
         <span class="tag">Java</span><span class="tag">Spring Boot</span><span class="tag">Resilience4j</span>
         <span class="tag">Kafka</span><span class="tag">RabbitMQ</span><span class="tag">Redis</span><span class="tag">PostgreSQL</span>
       </div>
-      <a class="card-link" href="https://github.com/NguyenTienDat377/abp" target="_blank" rel="noopener">View repo</a>
+      <div class="card-actions">
+        <a class="card-link" href="https://github.com/NguyenTienDat377/abp" target="_blank" rel="noopener">View repo</a>
+        <a class="card-link secondary" href="https://github.com/NguyenTienDat377/abp/blob/main/docs/bottleneck-payg-solution.md" target="_blank" rel="noopener">Scaling design</a>
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="card-top">
+        <div>
+          <div class="card-label">arxiv-lens</div>
+          <p class="claim">Two extraction runs on the same papers must produce the same graph — or the build refuses to ship.</p>
+        </div>
+        <span class="verdict shipped">drift-gated</span>
+      </div>
+      <ul class="evidence">
+        <li>Closed ontology — 6 entity types, 6 relations with domain/range constraints — enforced as a decoding constraint on structured extraction, a mechanical repair rule for schema violations, and a canonicalization tiebreak, not schema-free extraction.</li>
+        <li>A structural drift gate diffs snapshot N against N+1 and exits non-zero the moment unchanged inputs produce a different graph, refusing to promote a bad build into Neo4j.</li>
+        <li>Z3 encodes the ontology's transitivity, asymmetry, and irreflexivity, surfacing a minimal unsat core for contradictions that span multiple papers — no single paper wrong on its own.</li>
+        <li>Two services glued by Kafka (async <code>graph.updated</code>) and gRPC (sync queries): a hexagonal Spring Boot query-service whose Caffeine cache-aside layer cuts <code>/api/stats</code> from a 4.1s cold traversal to 8ms cached.</li>
+        <li>Benchmarked against a conventional vector-RAG baseline on the same golden questions — full paper recall vs. 61% for vector search, and vector retrieval can't represent "no relationship exists" since top-k always returns k results.</li>
+      </ul>
+      <div class="tags">
+        <span class="tag">Java</span><span class="tag">Spring Boot</span><span class="tag">Python</span>
+        <span class="tag">Kafka</span><span class="tag">gRPC</span><span class="tag">Neo4j</span><span class="tag">Z3 / SMT</span><span class="tag">Docker</span>
+      </div>
+      <div class="card-actions">
+        <a class="card-link" href="https://github.com/NguyenTienDat377/arxiv-lens" target="_blank" rel="noopener">View repo</a>
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="card-top">
+        <div>
+          <div class="card-label">nano-hero</div>
+          <p class="claim">A 135M Llama-style LLM trained from random weights to ChatML chat — every VRAM, throughput, and loss number measured on real runs.</p>
+        </div>
+        <span class="verdict shipped">measured</span>
+      </div>
+      <ul class="evidence">
+        <li>Pre-trained from scratch on 2.70B tokens of <code>FineWeb-Edu</code> (20,599 steps, WSD schedule, <code>bf16</code>) on a Colab A100 at 132,971 tok/s median to a final validation loss of <code>3.0184</code>, followed by 2-epoch ChatML SFT on 100K <code>smol-smoltalk</code> chats to <code>1.4794</code>.</li>
+        <li>Engineered a 100M-token proof-of-concept to fit inside an 8 GB RTX 3060 Ti: enabling <code>torch.compile</code> fused element-wise intermediates, cutting peak allocated VRAM from <code>8.34 GiB</code> (spilling to RAM, 5,133 tok/s) to <code>5.36 GiB</code> at <code>20,326 tok/s</code>.</li>
+        <li>Diagnosed a 24 GB L4 SFT OOM down to the exact <code>1.50 GiB</code> logits tensor (<code>16 × 1024 × 49,152 × 2 bytes</code>) in <code>F.cross_entropy</code>, resolved by halving micro-batch size and doubling gradient accumulation to preserve effective batch 64.</li>
+        <li>Tokenizes ChatML turns independently with assistant-only loss masking (<code>-100</code>) while leaving <code>&lt;|im_end|&gt;</code> unmasked for clean stop-token learning, plus dynamic batch padding rounded to multiples of 64 for Tensor Core alignment.</li>
+        <li>Verified with 43 CPU <code>pytest</code> unit tests (exact 134,518,848 parameter count, weight tying, causal masking, RoPE relative position, LR schedule guards) and a single-batch overfit check driving loss from <code>10.93</code> to <code>0.0003</code> in 300 steps.</li>
+      </ul>
+      <div class="tags">
+        <span class="tag">Python</span><span class="tag">PyTorch</span><span class="tag">CUDA</span>
+        <span class="tag">torch.compile</span><span class="tag">GQA / RoPE</span><span class="tag">pytest</span>
+      </div>
+      <div class="card-actions">
+        <a class="card-link" href="https://github.com/NguyenTienDat377/nano-hero" target="_blank" rel="noopener">View repo</a>
+      </div>
     </article>
 
     <article class="card">
@@ -332,7 +388,9 @@
         <span class="tag">Java</span><span class="tag">Spring Boot 4</span><span class="tag">RabbitMQ</span>
         <span class="tag">PostgreSQL 18</span><span class="tag">Redis</span><span class="tag">FFmpeg / HLS</span><span class="tag">S3 API</span>
       </div>
-      <a class="card-link" href="https://github.com/NguyenTienDat377/ladder" target="_blank" rel="noopener">View repo</a>
+      <div class="card-actions">
+        <a class="card-link" href="https://github.com/NguyenTienDat377/ladder" target="_blank" rel="noopener">View repo</a>
+      </div>
     </article>
 
     <article class="card">
@@ -353,28 +411,9 @@
       <div class="tags">
         <span class="tag">Python</span><span class="tag">FastAPI</span><span class="tag">Z3 / SMT</span><span class="tag">Supabase</span><span class="tag">Docker</span>
       </div>
-      <a class="card-link" href="https://github.com/NguyenTienDat377/Skolem" target="_blank" rel="noopener">View repo</a>
-    </article>
-
-    <article class="card">
-      <div class="card-top">
-        <div>
-          <div class="card-label">InstaClone</div>
-          <p class="claim">Sessions survive a horizontal scale-out, not just a single instance.</p>
-        </div>
-        <span class="verdict shipped">containerized</span>
+      <div class="card-actions">
+        <a class="card-link" href="https://github.com/NguyenTienDat377/Skolem" target="_blank" rel="noopener">View repo</a>
       </div>
-      <ul class="evidence">
-        <li>Google OAuth2 login via Spring Security with auto-provisioned users.</li>
-        <li>Redis-backed distributed HTTP sessions (Spring Session) — sessions live outside the JVM, so any instance can serve any request.</li>
-        <li>MinIO (S3-compatible) object storage for image uploads.</li>
-        <li>Centralized exception handling via <code>@RestControllerAdvice</code>, mapping domain exceptions to stable HTTP codes.</li>
-        <li>Full stack — MySQL, Redis, MinIO, backend — containerized with Docker Compose; API documented via auto-generated OpenAPI.</li>
-      </ul>
-      <div class="tags">
-        <span class="tag">Java 21</span><span class="tag">Spring Boot 3.5</span><span class="tag">Spring Security</span><span class="tag">Redis</span><span class="tag">MySQL</span><span class="tag">MinIO</span>
-      </div>
-      <a class="card-link" href="https://github.com/NguyenTienDat377/InstaClone" target="_blank" rel="noopener">View repo</a>
     </article>
 
     <article class="card">
@@ -393,29 +432,9 @@
       <div class="tags">
         <span class="tag">Go</span><span class="tag">SQLite</span>
       </div>
-      <a class="card-link" href="https://github.com/NguyenTienDat377/go-api-gateway" target="_blank" rel="noopener">View repo</a>
-    </article>
-
-    <article class="card">
-      <div class="card-top">
-        <div>
-          <div class="card-label">arxiv-lens</div>
-          <p class="claim">Two extraction runs on the same papers must produce the same graph — or the build refuses to ship.</p>
-        </div>
-        <span class="verdict shipped">drift-gated</span>
+      <div class="card-actions">
+        <a class="card-link" href="https://github.com/NguyenTienDat377/go-api-gateway" target="_blank" rel="noopener">View repo</a>
       </div>
-      <ul class="evidence">
-        <li>Closed ontology — 6 entity types, 6 relations with domain/range constraints — enforced as a decoding constraint on structured extraction, a mechanical repair rule for schema violations, and a canonicalization tiebreak, not schema-free extraction.</li>
-        <li>A structural drift gate diffs snapshot N against N+1 and exits non-zero the moment unchanged inputs produce a different graph, refusing to promote a bad build into Neo4j.</li>
-        <li>Z3 encodes the ontology's transitivity, asymmetry, and irreflexivity, surfacing a minimal unsat core for contradictions that span multiple papers — no single paper wrong on its own.</li>
-        <li>Two services glued by Kafka (async <code>graph.updated</code>) and gRPC (sync queries): a hexagonal Spring Boot query-service whose Caffeine cache-aside layer cuts <code>/api/stats</code> from a 4.1s cold traversal to 8ms cached.</li>
-        <li>Benchmarked against a conventional vector-RAG baseline on the same golden questions — full paper recall vs. 61% for vector search, and vector retrieval can't represent "no relationship exists" since top-k always returns k results.</li>
-      </ul>
-      <div class="tags">
-        <span class="tag">Java</span><span class="tag">Spring Boot</span><span class="tag">Python</span>
-        <span class="tag">Kafka</span><span class="tag">gRPC</span><span class="tag">Neo4j</span><span class="tag">Z3 / SMT</span><span class="tag">Docker</span>
-      </div>
-      <a class="card-link" href="https://github.com/NguyenTienDat377/arxiv-lens" target="_blank" rel="noopener">View repo</a>
     </article>
   </section>
 
@@ -474,8 +493,8 @@
   <footer id="contact">
     <div class="footer-grid">
       <div class="footer-left">
-        <h2>Let's talk backend.</h2>
-        <p>Open to backend engineering roles — Java, Go, and systems that need to be provably correct, not just tested.</p>
+        <h2>Let's talk systems.</h2>
+        <p>Open to backend &amp; AI systems engineering roles — Java, Go, Python, and systems that need to be provably correct, not just tested.</p>
         <div class="footer-links">
           <a href="mailto:ntdat377@gmail.com">ntdat377@gmail.com</a>
           <a href="https://github.com/NguyenTienDat377" target="_blank" rel="noopener">GitHub</a>
