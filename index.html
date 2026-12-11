@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Nguyễn Tiến Đạt — Backend &amp; AI Systems Engineer</title>
-<meta name="description" content="Backend and AI systems engineer in Hanoi. Java, Go, and Python systems verified with load tests, real measurements, and Z3.">
+<meta name="description" content="Backend and AI systems engineer in Hanoi. Java, Go, and Python systems verified with load tests, integration tests, and real measurements.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,500&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -275,7 +275,7 @@
   <section class="hero">
     <div class="eyebrow">whoami</div>
     <h1>I prove systems are correct — not just that they <em>compile</em>.</h1>
-    <p class="lede">Nguyễn Tiến Đạt. Backend &amp; AI systems engineer in Hanoi — building Java, Go, and Python systems, verified with load tests, real measurements, and Z3.</p>
+    <p class="lede">Nguyễn Tiến Đạt. Backend &amp; AI systems engineer in Hanoi — building Java, Go, and Python systems, verified with load tests, integration tests, and real measurements.</p>
     <div class="hero-bottom">
       <span class="stamp" id="heroStamp">3 PRs filed &amp; reviewed</span>
       <div class="hero-links">
@@ -329,13 +329,13 @@
       <ul class="evidence">
         <li>Closed ontology — 6 entity types, 6 relations with domain/range constraints — enforced as a decoding constraint on structured extraction, a mechanical repair rule for schema violations, and a canonicalization tiebreak, not schema-free extraction.</li>
         <li>A structural drift gate diffs snapshot N against N+1 and exits non-zero the moment unchanged inputs produce a different graph, refusing to promote a bad build into Neo4j.</li>
-        <li>Z3 encodes the ontology's transitivity, asymmetry, and irreflexivity, surfacing a minimal unsat core for contradictions that span multiple papers — no single paper wrong on its own.</li>
+        <li>Automated graph validation enforces transitivity, asymmetry, and irreflexivity across the knowledge graph, surfacing minimal conflicting subgraphs for contradictions that span multiple papers — no single paper wrong on its own.</li>
         <li>Two services glued by Kafka (async <code>graph.updated</code>) and gRPC (sync queries): a hexagonal Spring Boot query-service whose Caffeine cache-aside layer cuts <code>/api/stats</code> from a 4.1s cold traversal to 8ms cached.</li>
         <li>Benchmarked against a conventional vector-RAG baseline on the same golden questions — full paper recall vs. 61% for vector search, and vector retrieval can't represent "no relationship exists" since top-k always returns k results.</li>
       </ul>
       <div class="tags">
         <span class="tag">Java</span><span class="tag">Spring Boot</span><span class="tag">Python</span>
-        <span class="tag">Kafka</span><span class="tag">gRPC</span><span class="tag">Neo4j</span><span class="tag">Z3 / SMT</span><span class="tag">Docker</span>
+        <span class="tag">Kafka</span><span class="tag">gRPC</span><span class="tag">Neo4j</span><span class="tag">Docker</span>
       </div>
       <div class="card-actions">
         <a class="card-link" href="https://github.com/NguyenTienDat377/arxiv-lens" target="_blank" rel="noopener">View repo</a>
@@ -399,17 +399,17 @@
           <div class="card-label">Skolem</div>
           <p class="claim">Two SQL queries are semantically equivalent — or here's the exact row where they disagree.</p>
         </div>
-        <span class="verdict shipped">Z3-backed</span>
+        <span class="verdict shipped">deterministic</span>
       </div>
       <ul class="evidence">
-        <li>Formal equivalence checking via Z3 SMT solving — deterministic proof, not linting or heuristics.</li>
+        <li>Deterministic SQL equivalence checking — catches semantic regressions in AI-generated migration queries rather than relying on linting or heuristics.</li>
         <li>Three surfaces on one engine: a web UI, a CI/CD JSON endpoint, and an MCP server so AI coding agents call verification in-loop, powering a counterexample-driven self-healing repair.</li>
         <li>Fails closed on unsupported SQL — an unencodable predicate is rejected, never silently dropped into a false "equivalent."</li>
         <li>A <code>divergent</code> verdict is re-run against a concrete SQLite witness before being trusted, catching encoder bugs instead of showing a fake counterexample.</li>
         <li>Auth, per-project API keys, Supabase/Postgres with RLS, billing via Lemon Squeezy, circuit breaker on LLM calls.</li>
       </ul>
       <div class="tags">
-        <span class="tag">Python</span><span class="tag">FastAPI</span><span class="tag">Z3 / SMT</span><span class="tag">Supabase</span><span class="tag">Docker</span>
+        <span class="tag">Python</span><span class="tag">FastAPI</span><span class="tag">MCP</span><span class="tag">Supabase</span><span class="tag">Docker</span>
       </div>
       <div class="card-actions">
         <a class="card-link" href="https://github.com/NguyenTienDat377/Skolem" target="_blank" rel="noopener">View repo</a>
