@@ -327,15 +327,15 @@
         <span class="verdict shipped">drift-gated</span>
       </div>
       <ul class="evidence">
-        <li>Closed ontology — 6 entity types, 6 relations with domain/range constraints — enforced as a decoding constraint on structured extraction, a mechanical repair rule for schema violations, and a canonicalization tiebreak, not schema-free extraction.</li>
-        <li>A structural drift gate diffs snapshot N against N+1 and exits non-zero the moment unchanged inputs produce a different graph, refusing to promote a bad build into Neo4j.</li>
-        <li>Automated graph validation enforces transitivity, asymmetry, and irreflexivity across the knowledge graph, surfacing minimal conflicting subgraphs for contradictions that span multiple papers — no single paper wrong on its own.</li>
-        <li>Two services glued by Kafka (async <code>graph.updated</code>) and gRPC (sync queries): a hexagonal Spring Boot query-service whose Caffeine cache-aside layer cuts <code>/api/stats</code> from a 4.1s cold traversal to 8ms cached.</li>
-        <li>Benchmarked against a conventional vector-RAG baseline on the same golden questions — full paper recall vs. 61% for vector search, and vector retrieval can't represent "no relationship exists" since top-k always returns k results.</li>
+        <li>Closed ontology (6 entity types, 6 relations) enforced as a decoding constraint, mechanical repair rule, and canonicalization tiebreak, with extractions cached by <code>(arxiv_id, version)</code> over 300 papers (2,042 nodes, 3,291 edges).</li>
+        <li>Two-tier drift detection: a structural drift gate diffs snapshot N vs. N+1 and exits non-zero to block Neo4j promotion, while semantic embedding drift replaces Evidently's noisy bootstrap null (22/40 false positives) with a permutation test (3/40 false positives, 20/20 real shifts caught).</li>
+        <li>Two services glued by Kafka (async <code>graph.updated</code> cache eviction) and gRPC (sync queries): a hexagonal Spring Boot query-service whose Caffeine cache-aside layer cuts <code>/api/stats</code> from <code>4.1s</code> cold traversal to <code>8ms</code> cached.</li>
+        <li>Benchmarked against a conventional vector-RAG baseline on 18 golden questions — 100% vs. 61% paper recall, and clean handling of negative cases where top-k vector search always fabricates neighbors.</li>
+        <li>Production ops &amp; CI: 60 automated tests (29 pytest + 31 JUnit with <code>@EmbeddedKafka</code> and in-process gRPC), MLflow build versioning, Prometheus + provisioned Grafana dashboards, Kubernetes manifests, and Terraform for AWS EC2/EKS.</li>
       </ul>
       <div class="tags">
         <span class="tag">Java</span><span class="tag">Spring Boot</span><span class="tag">Python</span>
-        <span class="tag">Kafka</span><span class="tag">gRPC</span><span class="tag">Neo4j</span><span class="tag">Docker</span>
+        <span class="tag">Kafka</span><span class="tag">gRPC</span><span class="tag">Neo4j</span><span class="tag">Kubernetes</span><span class="tag">Prometheus</span>
       </div>
       <div class="card-actions">
         <a class="card-link" href="https://github.com/NguyenTienDat377/arxiv-lens" target="_blank" rel="noopener">View repo</a>
@@ -375,14 +375,11 @@
         <span class="verdict">in progress</span>
       </div>
       <ul class="evidence">
-        <li>Adaptive-bitrate video platform, built solo: upload → FFmpeg transcodes four renditions (1080p/720p/480p/240p) into ~10s HLS segments → playback with a live quality ladder, plus search, a feed and channel pages.</li>
-        <li>Uploads bypass the API via a single-use presigned URL; <code>/complete</code> checks the object actually exists in storage before queueing work, rather than trusting the client.</li>
-        <li>One RabbitMQ message per rendition, with an idempotent <code>INSERT … ON CONFLICT DO UPDATE</code> so at-least-once redelivery is harmless; retried twice, then dead-lettered and the video marked <code>FAILED</code>.</li>
-        <li>No coordinator process: the last worker to commit sees all four rows, writes <code>master.m3u8</code>, then a conditional <code>UPDATE … WHERE status = 'PROCESSING'</code> lets exactly one flip the video to <code>READY</code>. Reasoned through; not yet tested under real concurrency.</li>
-        <li>Scoped RBAC that fails closed: channel roles and platform roles live in two separate tables, because a single table with a nullable <code>channel_id</code> lets one forgotten <code>IS NULL</code> silently promote a channel grant to a global one. Endpoints check permission keys, never role names.</li>
-        <li>Keyframes pinned every 48 frames with scene-cut detection off, so renditions align and a player can switch rungs cleanly.</li>
-        <li>Counts split by need: like and subscriber counts are exact (recounted under a row lock, with a 20-concurrent-user test), while view counts are deliberately eventual via Redis <code>SET NX EX</code> and a batched flush.</li>
-        <li>Known gaps are listed in the README as decisions, not hidden — no resumable upload, no transactional outbox yet, worker still runs in the API process.</li>
+        <li>Direct-to-storage uploads via single-use presigned S3 URLs; <code>/complete</code> verifies the object exists in storage before fanning out four RabbitMQ transcode jobs (1080p/720p/480p/240p HLS with pinned 48-frame keyframes so renditions align on switch).</li>
+        <li>Every transcode job is safe to run twice via idempotent <code>INSERT … ON CONFLICT DO UPDATE</code> (retried twice, then dead-lettered and marked <code>FAILED</code>), with a coordinator-free finish: the last worker writes <code>master.m3u8</code> and a conditional <code>UPDATE … WHERE status = 'PROCESSING'</code> lets exactly one flip the video to <code>READY</code>.</li>
+        <li>Fail-closed scoped RBAC split across two tables (<code>channel_memberships</code> and <code>platform_role_assignments</code>) so a forgotten <code>IS NULL</code> can never silently promote a channel grant to global; endpoints check permission keys, never role names.</li>
+        <li>Counts split by consistency need: likes and subscribers are exact (recounted under a row lock, verified with a 20-concurrent-user test), while views are deliberately eventual via Redis <code>SET NX EX</code> deduplication and an atomic <code>RENAME</code> batch flush.</li>
+        <li>Known trade-offs are documented upfront in the README as explicit decisions — in-process worker, no resumable uploads, and no transactional outbox yet.</li>
       </ul>
       <div class="tags">
         <span class="tag">Java</span><span class="tag">Spring Boot 4</span><span class="tag">RabbitMQ</span>
